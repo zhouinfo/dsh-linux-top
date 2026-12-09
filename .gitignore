@@ -1,0 +1,16 @@
+# Dependencies (this bundle declares none, but keep a checkout clean)
+node_modules/
+
+# Test and coverage output
+coverage/
+*.log
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local environment files
+.env
+.env.*
