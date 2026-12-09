@@ -35,6 +35,20 @@ function contrast(foreground, background) {
 }
 
 /**
+ * Mix two hex colors the way the auto palette's color-mix() rules do.
+ * @param {string} first - color at `weight`.
+ * @param {string} second - color at `1 - weight`.
+ * @param {number} weight - share of the first color in 0..1.
+ * @returns {string} mixed hex color.
+ */
+function mix(first, second, weight) {
+  const left = first.replace('#', '').match(/.{2}/g).map(pair => Number.parseInt(pair, 16))
+  const right = second.replace('#', '').match(/.{2}/g).map(pair => Number.parseInt(pair, 16))
+  const channels = left.map((value, index) => Math.round(value * weight + right[index] * (1 - weight)))
+  return '#' + channels.map(value => value.toString(16).padStart(2, '0')).join('')
+}
+
+/**
  * Read the theme ids declared in the bundle.
  * @param {string} source - client.js text.
  * @returns {string[]} theme ids.
@@ -77,6 +91,20 @@ test('every offered theme has a palette and the default inherits DSH tokens', as
   assert.deepEqual(themes, ['auto', 'light', 'dark', 'midnight', 'warm', 'contrast'])
   assert.match(source, /--dlt-text:var\(--dsw-alias-label-primary\)/)
   assert.match(source, /--dlt-accent:var\(--dsw-alias-state-business-primary/)
+  // The auto palette tints the canvas with a host-neutral black so cards stand
+  // out on a white page and the page stays darker than its cards on a dark one.
+  assert.match(source, /--dlt-bg:color-mix\(in srgb,var\(--dsw-alias-bg-base\) 94%,var\(--dsw-static-neutral-1000\) 6%\)/)
+  // Host state colors are fill colors; mixing them with the host text color
+  // keeps network and state text readable in both host light and dark themes.
+  for (const name of ['teal', 'amber', 'success', 'warn', 'error']) {
+    const family = name === 'teal' || name === 'success' ? 'success' : name === 'amber' || name === 'warn' ? 'warn' : 'error'
+    assert.match(source, new RegExp(`--dlt-${name}:color-mix\\(in srgb,var\\(--dsw-alias-state-${family}-primary\\) 62%,var\\(--dsw-alias-label-primary\\)\\)`))
+  }
+  // The picker and the palette registry must not drift apart.
+  const options = source.match(/const THEME_OPTIONS = \[([\s\S]*?)\n    \]/)
+  assert.ok(options !== null, 'client.js must declare its toolbar theme options')
+  const optionIds = [...options[1].matchAll(/\{ id: '([a-z]+)'/g)].map(match => match[1])
+  assert.deepEqual(optionIds, themes)
   for (const id of themes.filter(theme => theme !== 'auto')) {
     const block = palette(source, id)
     assert.match(block, /color-scheme:(light|dark)/, `theme ${id} must declare its color scheme`)
@@ -104,9 +132,29 @@ test('every palette keeps text and accents readable on its surfaces', async () =
     for (const name of ['text-dim', 'text-faint']) {
       assert.ok(contrast(token(block, name), surface) >= 4.5, `${id}: ${name} needs 4.5:1 on a card`)
       assert.ok(contrast(token(block, name), surfaceTwo) >= 4.5, `${id}: ${name} needs 4.5:1 on the raised surface`)
+      assert.ok(contrast(token(block, name), background) >= 4.5, `${id}: ${name} needs 4.5:1 on the page`)
     }
     for (const name of ['accent', 'violet', 'teal', 'amber', 'success', 'warn', 'error']) {
       assert.ok(contrast(token(block, name), surface) >= 4.5, `${id}: ${name} needs 4.5:1 on a card`)
+    }
+  }
+})
+
+test('the auto mix keeps host state colors readable in both host palettes', () => {
+  // Representative host values: light label-primary bluish-1000 on white, dark
+  // label-primary bluish-50 on the dark layer-1 surface. The auto palette mixes
+  // each state color with 62% weight, matching the color-mix() rules above.
+  const host = [
+    { name: 'light', text: '#0f1115', surface: '#ffffff' },
+    { name: 'dark', text: '#f9fafb', surface: '#232324' },
+  ]
+  for (const palette of host) {
+    for (const state of ['#22c55e', '#f59e0b', '#ec1313', '#f25a5a']) {
+      const mixed = mix(state, palette.text, 0.62)
+      assert.ok(
+        contrast(mixed, palette.surface) >= 4.5,
+        `${palette.name} host, ${state}: ${mixed} needs 4.5:1 on ${palette.surface}`,
+      )
     }
   }
 })

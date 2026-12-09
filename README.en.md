@@ -15,8 +15,9 @@ renders the result in the browser.
 - Processes: PID, user, CPU%, memory%, state and command line, sortable and
   searchable. The process list is read-only; this plugin never ends processes.
 - Themes: follows the DSH appearance by default; the toolbar switches between
-  Light, Dark, Midnight, Warm and High contrast. The choice is saved in this
-  browser and applies to both the full page and the compact sidebar view.
+  Light, Dark, Midnight, Warm and High contrast. A theme only recolors this
+  monitor page, never the rest of DSH; the choice is saved in this browser and
+  applies to both the full page and the compact sidebar view.
 
 ## Where to find it
 
