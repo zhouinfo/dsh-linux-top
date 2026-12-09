@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "System monitor",
-    "description": "Shows live CPU, memory, network, disk and process usage for the Linux host that runs DSH, read from /proc. Open the full page from the monitor icon in the sidebar, or a compact view in the right sidebar from the monitor button in a session header. It is read-only: it never ends processes or changes the host, and only an owner session can read it.",
+    "description": "Shows live CPU, memory, network, disk and process usage for the Linux host that runs DSH, read from /proc. Open the full page from the monitor icon in the sidebar, or a compact view in the right sidebar from the monitor button in a session header; the toolbar switches between Light, Dark, Midnight, Warm and High contrast themes. It is read-only: it never ends processes or changes the host, and only an owner session can read it.",
     "detail": "docs/DETAIL.md"
   }
 }

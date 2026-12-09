@@ -11,6 +11,7 @@
 - 网络：各接口的接收与发送速率及累计流量。
 - 存储：各挂载点的容量，以及物理设备的读写吞吐。
 - 进程：PID、用户、CPU%、内存%、状态与命令行，支持排序与搜索。进程列表为只读，本插件绝不会结束进程。
+- 主题：默认跟随 DSH 界面配色，工具栏可切换「明亮」「黑暗」「午夜蓝」「暖沙」「高对比」。选择保存在本机，完整页面与右侧栏紧凑视图同步生效。
 
 ## 在哪里找到它
 
@@ -27,7 +28,14 @@
 
 ## 安装
 
-在 **Plugins** > **Add plugin** 中把本目录作为本地 bundle 安装，或使用插件管理器的 `install_bundle` 动作并以本目录为目标。该 bundle 会插入一行 Host 记录 `dsh-linux-top`，并随 profile 一起重载。
+从 GitHub 直接安装：
+
+```sh
+dsh plugin add github:zhouinfo/dsh-linux-top
+# 指定 profile 时：dsh plugin --profile web add github:zhouinfo/dsh-linux-top
+```
+
+该命令按源码安装，不需要构建步骤，也不需要发布到 npm。也可以把本目录作为本地 bundle，在 **Plugins** > **Add plugin** 中安装，或使用插件管理器的 `install_bundle` 动作并以本目录为目标。该 bundle 会插入一行 Host 记录 `dsh-linux-top`，并随 profile 一起重载。
 
 ## 禁用或移除
 

@@ -145,6 +145,10 @@ test('every surface renders with a live snapshot without throwing', async () => 
     assert.match(loadingTree, /dlt-page/)
     assert.match(loadingTree, /dlt-loading/)
     assert.match(loadingTree, /dlt-toolbar/)
+    // The default palette follows the host theme; the picker lists every choice.
+    assert.match(loadingTree, /dlt-theme-auto/)
+    assert.match(loadingTree, /dlt-theme-dot/)
+    assert.match(loadingTree, /themeAuto/)
 
     let fetches = 0
     bundle.network.fetch = async () => ({
@@ -157,6 +161,8 @@ test('every surface renders with a live snapshot without throwing', async () => 
     const tree = render(ReactDouble.createElement(page.component, { t, closePanel() {} }))
     assert.match(tree, /dlt-grid/)
     assert.match(tree, /dlt-card/)
+    assert.match(tree, /dlt-card is-cpu/)
+    assert.match(tree, /dlt-card is-memory/)
     assert.match(tree, /dlt-table/)
     // The first successful sample is one history point, so the sparkline shows
     // its short-history placeholder until the next poll adds a second point.
@@ -175,6 +181,7 @@ test('every surface renders with a live snapshot without throwing', async () => 
     assert.ok(compact !== undefined)
     const compactTree = render(ReactDouble.createElement(compact.component, { t, openPanel() {} }))
     assert.match(compactTree, /dlt-compact/)
+    assert.match(compactTree, /dlt-theme-auto/)
     assert.match(compactTree, /dlt-card/)
 
     const header = registrations.get('conversation.session.header.utilities:dsh-linux-top-monitor')

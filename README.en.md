@@ -14,6 +14,9 @@ renders the result in the browser.
 - Storage: per-mount capacity and physical-device read/write throughput.
 - Processes: PID, user, CPU%, memory%, state and command line, sortable and
   searchable. The process list is read-only; this plugin never ends processes.
+- Themes: follows the DSH appearance by default; the toolbar switches between
+  Light, Dark, Midnight, Warm and High contrast. The choice is saved in this
+  browser and applies to both the full page and the compact sidebar view.
 
 ## Where to find it
 
@@ -43,9 +46,17 @@ delay, and a live panel keeps the last good sample visible while it says so.
 
 ## Install
 
-Install this directory as a local bundle from **Plugins** > **Add plugin**, or
-with the plugin manager's `install_bundle` action and this directory as the
-target. The bundle inserts one Host row, `dsh-linux-top`, and reloads with the
+From GitHub:
+
+```sh
+dsh plugin add github:zhouinfo/dsh-linux-top
+# a specific profile: dsh plugin --profile web add github:zhouinfo/dsh-linux-top
+```
+
+That installs from source; there is no build step and no npm publish involved.
+Alternatively install this directory as a local bundle from **Plugins** >
+**Add plugin**, or with the plugin manager's `install_bundle` action and this
+directory as the target. The bundle inserts one Host row, `dsh-linux-top`, and reloads with the
 profile.
 
 ## Disable or remove

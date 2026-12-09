@@ -1,9 +1,21 @@
 {
   "name": "@local/dsh-linux-top",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Monitors the Linux host's CPU, memory, network, disk and processes in the DSH Web GUI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhouinfo/dsh-linux-top.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "system-monitor",
+    "linux",
+    "proc"
+  ],
   "engines": {
     "dsh": "^0.2.3-alpha.4"
   },
