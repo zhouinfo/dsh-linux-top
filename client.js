@@ -969,6 +969,10 @@ window.__ModuleLoader__.load({
 .dlt-button:hover{background:var(--dlt-surface-2);border-color:var(--dlt-border-strong)}
 .dlt-button[data-paused="true"]{border-color:var(--dlt-accent);color:var(--dlt-accent);background:color-mix(in srgb,var(--dlt-accent) 9%,transparent)}
 .dlt-button[aria-busy="true"]{color:var(--dlt-text-dim)}
+.dlt-swap{display:inline-grid;grid-template-areas:'swap';place-items:center}
+.dlt-swap>span{grid-area:swap}
+.dlt-swap>span[aria-hidden="true"]{visibility:hidden}
+.dlt-updated{flex:none;inline-size:9em;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .dlt-theme-dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--dlt-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--dlt-accent) 15%,transparent)}
 .dlt-button:focus-visible,.dlt-select:focus-visible,.dlt-header-button:focus-visible,.dlt-sort:focus-visible,.dlt-search:focus-visible,.dlt-toolbar input:focus-visible{outline:2px solid var(--dlt-focus,var(--dsw-alias-state-business-primary));outline-offset:2px}
 .dlt-sort:focus-visible{outline-offset:-2px}
@@ -1218,6 +1222,25 @@ window.__ModuleLoader__.load({
       return now
     }
 
+    /**
+     * Captions that swap in place while the control keeps one width.
+     *
+     * Every caption occupies the same grid cell, so the widest one reserves the
+     * width and a state change never reflows the toolbar. The inactive captions
+     * stay in the layout but are hidden from assistive technology.
+     * @param {{ active: string, labels: Object<string, string> }} props - the
+     *   visible caption id and every caption this control can show.
+     * @returns {object} element.
+     */
+    function SwapLabel({ active, labels }) {
+      return h('span', { className: 'dlt-swap' },
+        Object.keys(labels).map(id => h('span', {
+          key: id,
+          'aria-hidden': id === active ? undefined : 'true',
+        }, labels[id])),
+      )
+    }
+
     /** Header controls shared by both surfaces. */
     function Toolbar({ state, t }) {
       const now = useNow()
@@ -1249,16 +1272,22 @@ window.__ModuleLoader__.load({
           'aria-label': t('pauseRefresh'),
           'data-paused': state.paused,
           onClick: () => { monitorStore.setPaused(!state.paused) },
-        }, state.paused ? t('resume') : t('pause')),
+        }, h(SwapLabel, {
+          active: state.paused ? 'resume' : 'pause',
+          labels: { pause: t('pause'), resume: t('resume') },
+        })),
         h('button', {
           type: 'button',
           className: 'dlt-button',
           'aria-busy': state.refreshing,
           onClick: () => { monitorStore.refresh() },
-        }, state.refreshing ? t('refreshing') : t('refreshNow')),
+        }, h(SwapLabel, {
+          active: state.refreshing ? 'refreshing' : 'refreshNow',
+          labels: { refreshNow: t('refreshNow'), refreshing: t('refreshing') },
+        })),
         updated === ''
           ? null
-          : h('span', { title: t('lastUpdated', { time: stamp }) }, updated),
+          : h('span', { className: 'dlt-updated', title: t('lastUpdated', { time: stamp }) }, updated),
         state.paused ? h('span', { className: 'dlt-badge is-warn' }, t('paused')) : null,
       )
     }

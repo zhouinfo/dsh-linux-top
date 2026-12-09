@@ -149,6 +149,10 @@ test('every surface renders with a live snapshot without throwing', async () => 
     assert.match(loadingTree, /dlt-theme-auto/)
     assert.match(loadingTree, /dlt-theme-dot/)
     assert.match(loadingTree, /themeAuto/)
+    // Both captions live in the tree at once: the hidden one reserves the
+    // button width, so the refresh swap never reflows the toolbar.
+    assert.match(loadingTree, /class="dlt-swap"><span>refreshNow<\/span><span>refreshing<\/span>/)
+    assert.match(loadingTree, /class="dlt-swap"><span>pause<\/span><span>resume<\/span>/)
 
     let fetches = 0
     bundle.network.fetch = async () => ({
@@ -168,6 +172,8 @@ test('every surface renders with a live snapshot without throwing', async () => 
     // its short-history placeholder until the next poll adds a second point.
     assert.match(tree, /dlt-spark-empty/)
     assert.match(tree, /processName/)
+    // The relative update label owns a fixed slot in the toolbar.
+    assert.match(tree, /class="dlt-updated"/)
 
     // The next automatic poll adds the second history point, so the sparklines
     // and the interval-based CPU shares become visible.

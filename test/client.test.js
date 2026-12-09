@@ -172,3 +172,20 @@ test('the two dictionaries share one key set and cover every literal translate k
   const unused = zhKeys.filter(key => !literalKeys.has(key))
   assert.deepEqual(unused, [], `unused dictionary keys: ${unused.join(', ')}`)
 })
+
+test('toolbar captions keep one width while they swap', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
+  // Both captions share one grid cell, so a swap cannot resize its button and
+  // the hidden caption still reserves the wider state's width.
+  assert.match(source, /\.dlt-swap\{display:inline-grid;grid-template-areas:'swap';place-items:center\}/)
+  assert.match(source, /\.dlt-swap>span\{grid-area:swap\}/)
+  assert.match(source, /\.dlt-swap>span\[aria-hidden="true"\]\{visibility:hidden\}/)
+  // The per-second relative label sits in a fixed, right-aligned slot instead
+  // of pushing every control beside it.
+  assert.match(source, /\.dlt-updated\{flex:none;inline-size:9em;text-align:right;/)
+  // Both swapping buttons render through the stacking helper, not a ternary
+  // whose text length changes the button width once per second.
+  assert.equal((source.match(/h\(SwapLabel, \{/g) ?? []).length, 2)
+  assert.doesNotMatch(source, /state\.refreshing \? t\('refreshing'\) : t\('refreshNow'\)/)
+  assert.doesNotMatch(source, /state\.paused \? t\('resume'\) : t\('pause'\)/)
+})
