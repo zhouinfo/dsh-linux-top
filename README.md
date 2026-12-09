@@ -1,52 +1,34 @@
 # dsh-linux-top
 
-A read-only Linux system monitor for the DSH Web GUI, similar to htop or the
-Windows Task Manager. It samples the host's `/proc` and `/sys` on the Host and
-renders the result in the browser.
+简体中文 | [English](README.en.md)
 
-## What it shows
+一个面向 DSH Web GUI 的只读 Linux 系统监控，类似 htop 或 Windows 任务管理器。它在 Host 侧采样主机的 `/proc` 与 `/sys`，并把结果渲染到浏览器中。
 
-- CPU: total and per-core usage, user/system/iowait split, load average, model.
-- Memory: used/available, buffers/cached, Swap.
-- Network: per-interface receive and transmit rates and totals.
-- Storage: per-mount capacity and physical-device read/write throughput.
-- Processes: PID, user, CPU%, memory%, state and command line, sortable and
-  searchable. The process list is read-only; this plugin never ends processes.
+## 显示内容
 
-## Where to find it
+- CPU：总占用与各核心占用、user/system/iowait 构成、负载均值、型号。
+- 内存：已用/可用、buffers/cached、Swap。
+- 网络：各接口的接收与发送速率及累计流量。
+- 存储：各挂载点的容量，以及物理设备的读写吞吐。
+- 进程：PID、用户、CPU%、内存%、状态与命令行，支持排序与搜索。进程列表为只读，本插件绝不会结束进程。
 
-- **Full page**: click the monitor icon in the left sidebar.
-- **Compact view**: click the monitor button in a session header; the view opens
-  in the right sidebar and offers a shortcut back to the full page.
+## 在哪里找到它
 
-## Permissions and limits
+- **完整页面**：点击左侧栏的监控图标。
+- **紧凑视图**：点击会话头部的监控按钮；视图会在右侧栏打开，并提供返回完整页面的快捷入口。
 
-The snapshot route requires a live owner session; anonymous or non-owner
-requests are refused. The plugin only reads `/proc`, `/sys` and filesystem
-statistics. It runs no shell commands, writes no files, sends nothing to a
-remote service, and registers no model-facing tool.
+## 权限与限制
 
-Sampling runs on the Host with a short cache, so several open panels share one
-read. Only Linux hosts are supported; inside a container the view describes the
-container's namespaces. Process CPU percentages are relative to the whole
-machine (about 100% in total), matching the Windows Task Manager, not a single
-core.
+快照路由要求存在活跃的 owner 会话；匿名或非 owner 的请求会被拒绝。插件只读取 `/proc`、`/sys` 与文件系统统计信息。它不运行 shell 命令、不写文件、不向远程服务发送任何数据，也不注册任何面向模型的工具。
 
-The first snapshot has no earlier counters to compare with, so it is honest
-about what it does not know: the CPU card waits for the second sample, and
-network/disk rates and process CPU shares show a dash instead of a made-up
-zero. A section whose `/proc` file cannot be read shows a warning in its card
-rather than reported zeros. A refused or failed read retries with a growing
-delay, and a live panel keeps the last good sample visible while it says so.
+采样在 Host 侧运行并带有短缓存，因此同时打开的多个面板共享同一次读取。仅支持 Linux 主机；在容器内运行时，视图描述的是容器自身的命名空间。进程 CPU 百分比以整机为基准（合计约为 100%），与 Windows 任务管理器一致，而不是单个核心。
 
-## Install
+首次快照没有可比较的先前计数器，因此它会如实呈现自己尚不知道的内容：CPU 卡片等待第二次采样，网络/磁盘速率与进程 CPU 份额显示破折号，而不是编造出来的零。某一节的 `/proc` 文件无法读取时，对应卡片会显示警告，而不是上报零值。读取被拒绝或失败时会以逐步增长的延迟重试，而活跃面板会保留上一次成功样本，同时给出提示。
 
-Install this directory as a local bundle from **Plugins** > **Add plugin**, or
-with the plugin manager's `install_bundle` action and this directory as the
-target. The bundle inserts one Host row, `dsh-linux-top`, and reloads with the
-profile.
+## 安装
 
-## Disable or remove
+在 **Plugins** > **Add plugin** 中把本目录作为本地 bundle 安装，或使用插件管理器的 `install_bundle` 动作并以本目录为目标。该 bundle 会插入一行 Host 记录 `dsh-linux-top`，并随 profile 一起重载。
 
-Disable the `dsh-linux-top` row to remove the snapshot route and every UI
-entry; remove the bundle to uninstall it.
+## 禁用或移除
+
+禁用 `dsh-linux-top` 这一行即可移除快照路由与所有 UI 入口；移除 bundle 即完成卸载。
